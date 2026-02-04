@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ShopEase — Checkout</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="index.html">ShopEase</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="trending.html">Trending</a>
+      <a href="category.html">Categories</a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Checkout</h2>
+
+    <div class="page-bg">
+      <div class="checkout-card">
+        <form id="gatewayForm" novalidate>
+          <div class="cols">
+            <div class="left">
+              <h3>BILLING ADDRESS</h3>
+              <label class="field">Full name
+                <input id="fullname" name="fullname" type="text" placeholder="Enter name" required>
+              </label>
+              <label class="field">Email
+                <input id="email" name="email" type="email" placeholder="Enter email" required>
+              </label>
+              <label class="field">Address
+                <input id="address" name="address" type="text" placeholder="Enter address">
+              </label>
+              <div class="row">
+                <label class="field small">City
+                  <input id="city" name="city" type="text" placeholder="Enter City">
+                </label>
+                <label class="field small">State
+                  <input id="state" name="state" type="text" placeholder="Choose State..">
+                </label>
+                <label class="field small">Zip code
+                  <input id="zip" name="zip" type="text" placeholder="Zip code">
+                </label>
+              </div>
+            </div>
+
+            <div class="right">
+              <h3>PAYMENT</h3>
+
+              <label class="field">Gateway Mode
+                <select id="gatewayMode" name="gatewayMode">
+                  <option value="mock">Mock (no external calls)</option>
+                  <option value="stripe">Stripe (tokenize - test keys only)</option>
+                </select>
+              </label>
+
+              <label class="field">Stripe Publishable Key (test)
+                <input id="stripeKey" name="stripeKey" type="text" placeholder="pk_test_... (optional)">
+              </label>
+
+              <div id="cardContainer">
+                <label class="field">Credit Card
+                  <div id="card-element" style="padding:10px;border:1px solid #d1d7db;border-radius:3px;background:#fff"></div>
+                </label>
+              </div>
+
+              <div class="row">
+                <label class="field small">Exp Month
+                  <select id="expmonth" name="expmonth">
+                    <option value="">Enter Month</option>
+                    <option>01</option>
+                    <option>02</option>
+                    <option>03</option>
+                    <option>04</option>
+                    <option>05</option>
+                    <option>06</option>
+                    <option>07</option>
+                    <option>08</option>
+                    <option>09</option>
+                    <option>10</option>
+                    <option>11</option>
+                    <option>12</option>
+                  </select>
+                </label>
+
+                <label class="field small">Exp Year
+                  <select id="expyear" name="expyear">
+                    <option value="">Choose Year..</option>
+                  </select>
+                </label>
+
+                <label class="field small">CVV
+                  <input id="cvv" name="cvv" type="text" inputmode="numeric" placeholder="CVV" maxlength="4">
+                </label>
+              </div>
+
+              <div class="submit-row">
+                <button type="submit" id="payBtn">Pay Now</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="gatewayMessage" class="message" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+
+    <section style="margin-top:24px;">
+      <h3>Order Summary</h3>
+      <div id="order-summary"></div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">© ShopEase — demo ecommerce</footer>
+
+  <script src="gateway.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
