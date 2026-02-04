@@ -30,7 +30,10 @@
   });
 
   function loadStripeIfNeeded(key){
-    if(!key) return showError('Enter a Stripe publishable key or switch to Mock.');
+    if(!key) return showError('Enter a Stripe publishable key (pk_test_...) or switch to Mock mode.');
+    if(!key.startsWith('pk_test_') && !key.startsWith('pk_live_')){
+      return showError('Invalid Stripe key format. Use pk_test_... for testing or switch to Mock mode.');
+    }
     if(window.Stripe && stripe && stripe._key === key) return; // already loaded
 
     // load Stripe.js dynamically
@@ -82,7 +85,11 @@
       if(!stripe || !cardElement){ return showError('Stripe not initialized. Provide a valid publishable key.'); }
       stripe.createToken(cardElement).then(function(result){
         if(result.error){ showError(result.error.message || 'Stripe tokenization failed'); }
-        else{ showSuccess('Stripe token created: ' + result.token.id + ' (test). Form data below will not be charged.'); form.reset(); }
+        else{ 
+          showSuccess('Payment successful! Generating invoice...'); 
+          generateInvoice(data);
+          form.reset(); 
+        }
       }).catch(err=> showError('Stripe error: '+err.message));
     } else {
       // mock validation of card fields (basic)
@@ -90,7 +97,8 @@
       if(!/\d{13,19}/.test(ccnum) && !cardElement){
         return showError('Enter a valid card number (mock).');
       }
-      showSuccess('Mock payment successful. Thank you, ' + data.fullname + '!');
+      showSuccess('Payment successful! Generating invoice...');
+      generateInvoice(data);
       form.reset();
     }
   });
@@ -98,4 +106,41 @@
   function showError(text){ msg.style.color = 'crimson'; msg.textContent = text; }
   function showSuccess(text){ msg.style.color = 'green'; msg.textContent = text; }
   function showInfo(text){ msg.style.color = '#1f4761'; msg.textContent = text; }
+
+  // Generate PDF Invoice
+  function generateInvoice(customerData) {
+    const cart = JSON.parse(localStorage.getItem('demo_cart') || '{}');
+    const PRODUCTS = [
+      {id:1,name:'Vintage Leather Bag',price:129.00},
+      {id:2,name:'Noise-cancelling Headphones',price:199.00},
+      {id:3,name:'Running Sneakers',price:89.00},
+      {id:4,name:'Ceramic Mug Set',price:34.00},
+      {id:5,name:'Smart Fitness Watch',price:149.00},
+      {id:6,name:'Classic Sunglasses',price:59.00}
+    ];
+    
+    const items = Object.keys(cart).map(id => {
+      const product = PRODUCTS.find(p => p.id === parseInt(id));
+      return {
+        name: product.name,
+        price: product.price,
+        quantity: cart[id]
+      };
+    });
+    
+    const orderData = {
+      items: items,
+      paymentMethod: gatewayMode.value === 'stripe' ? 'Stripe' : 'Mock Payment'
+    };
+    
+    if(typeof generateInvoicePDF === 'function') {
+      generateInvoicePDF(orderData, customerData);
+      localStorage.removeItem('demo_cart');
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 2000);
+    } else {
+      showError('PDF generator not loaded. Please refresh the page.');
+    }
+  }
 })();
