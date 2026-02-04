@@ -108,7 +108,7 @@
   function attachCheckout(){const form=$('#checkout-form'); if(!form) return; form.addEventListener('submit',e=>{e.preventDefault(); localStorage.removeItem('demo_cart'); $('#order-result').innerHTML='<strong>Thanks — order placed!</strong>'; renderCartCount()})}
 
   // Router-like init
-  function init(){renderCartCount(); const path = location.pathname.split('/').pop(); if(path===''||path==='index.html') renderHome(); if(path==='trending.html') renderTrending(); if(path==='product.html') renderProductDetail(); if(path==='category.html'){renderCategories(); renderGrid('products-grid', PRODUCTS)} if(path==='cart.html') renderCartPage(); if(path==='checkout.html'){renderOrderSummary(); attachCheckout()}}
+  function init(){renderCartCount(); const path = location.pathname.split('/').pop(); if(path===''||path==='index.html'||path==='home') renderHome(); if(path==='trending.html'||path==='trending') renderTrending(); if(path==='product.html'||path==='product') renderProductDetail(); if(path==='category.html'||path==='category'){renderCategories(); renderGrid('products-grid', PRODUCTS)} if(path==='cart.html'||path==='cart') renderCartPage(); if(path==='checkout.html'||path==='checkout'){renderOrderSummary(); attachCheckout()}}
 
   document.addEventListener('DOMContentLoaded', init);
   window.addToCart = addToCart; // debug
