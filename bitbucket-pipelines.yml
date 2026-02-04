@@ -10,6 +10,7 @@ definitions:
         services:
           - docker
         script:
+          - apt-get update && apt-get install -y awscli
           - export IMAGE_NAME=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/shopease-frontend
           - export IMAGE_TAG=${BITBUCKET_COMMIT:0:7}
           - docker build -f Dockerfile.frontend -t $IMAGE_NAME:$IMAGE_TAG .
@@ -17,14 +18,13 @@ definitions:
           - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
           - docker push $IMAGE_NAME:$IMAGE_TAG
           - docker push $IMAGE_NAME:latest
-        artifacts:
-          - frontend-image-tag.txt
     
     - step: &build-api
         name: Build API
         services:
           - docker
         script:
+          - apt-get update && apt-get install -y awscli
           - export IMAGE_NAME=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/shopease-api
           - export IMAGE_TAG=${BITBUCKET_COMMIT:0:7}
           - docker build -f Dockerfile.api -t $IMAGE_NAME:$IMAGE_TAG .
@@ -32,15 +32,17 @@ definitions:
           - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
           - docker push $IMAGE_NAME:$IMAGE_TAG
           - docker push $IMAGE_NAME:latest
-        artifacts:
-          - api-image-tag.txt
 
     - step: &deploy-blue-green
         name: Blue-Green Deploy
         script:
+          - apt-get update && apt-get install -y awscli curl
+          - curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+          - chmod +x kubectl && mv kubectl /usr/local/bin/
           - export IMAGE_TAG=${BITBUCKET_COMMIT:0:7}
           - aws eks update-kubeconfig --region $AWS_DEFAULT_REGION --name $EKS_CLUSTER_NAME
-          - ./bitbucket-pipelines/blue-green-deploy.sh $IMAGE_TAG
+          - kubectl set image deployment/frontend-blue frontend=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/shopease-frontend:$IMAGE_TAG
+          - kubectl set image deployment/api-blue api=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/shopease-api:$IMAGE_TAG
 
 pipelines:
   branches:
